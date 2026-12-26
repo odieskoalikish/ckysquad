@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fokus PPS - Rekap Grup Toko</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+        /* Hilangkan panah default input number */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- HEADER DARK NAVY -->
+    <header class="bg-[#0f172a] text-white sticky top-0 z-40 shadow-lg">
+        <div class="max-w-2xl mx-auto px-4 pt-4 pb-0">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                        <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-extrabold tracking-tight leading-tight">FOKUS PPS</h1>
+                        <p class="text-xs text-emerald-300 font-medium">Rekap Khusus Grup Toko</p>
+                    </div>
+                </div>
+                <!-- Input Tanggal Laporan -->
+                <div class="flex items-center gap-2 bg-slate-800/80 border border-slate-700 px-3 py-1.5 rounded-xl">
+                    <i data-lucide="calendar" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                    <input type="date" id="inputTanggal" onchange="onDateChange()" class="bg-transparent text-xs sm:text-sm font-semibold text-white focus:outline-none cursor-pointer">
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="grid grid-cols-3 gap-1 bg-slate-900/70 p-1 rounded-t-xl border-t border-x border-slate-800">
+                <button id="tabBtn-s1" onclick="switchTab('s1')" class="tab-btn py-2.5 px-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white shadow-sm flex items-center justify-center gap-1.5">
+                    <span>🌅</span> Shift 1
+                </button>
+                <button id="tabBtn-s2" onclick="switchTab('s2')" class="tab-btn py-2.5 px-2 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-white hover:bg-slate-800/60 flex items-center justify-center gap-1.5">
+                    <span>☀️</span> Shift 2
+                </button>
+                <button id="tabBtn-rekap" onclick="switchTab('rekap')" class="tab-btn py-2.5 px-2 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-white hover:bg-slate-800/60 flex items-center justify-center gap-1.5">
+                    <span>📋</span> Per Hari & WA
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 max-w-2xl w-full mx-auto px-3 sm:px-4 py-4 space-y-4">
+
+        <!-- ========================================= -->
+        <!-- TAB 1: SHIFT 1                            -->
+        <!-- ========================================= -->
+        <section id="view-s1" class="space-y-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex-1">
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Nama Kasir Shift 1</label>
+                        <input type="text" id="kasir-s1" oninput="onKasirChange('s1')" placeholder="Contoh: RIFA" class="w-full px-3.5 py-2.5 text-sm font-bold uppercase bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                    </div>
+                    <div class="pt-5 flex items-center gap-1.5">
+                        <button type="button" onclick="toggleEditTarget()" class="px-3 py-2.5 rounded-xl text-xs font-bold border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition flex items-center gap-1.5">
+                            <i data-lucide="target" class="w-3.5 h-3.5"></i>
+                            <span class="hidden sm:inline">Edit Target</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- List Item Shift 1 -->
+            <div id="list-s1" class="space-y-2.5"></div>
+
+            <!-- Tombol Lanjut ke Shift 2 -->
+            <button type="button" onclick="switchTab('s2')" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                Lanjut ke Shift 2
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- TAB 2: SHIFT 2                            -->
+        <!-- ========================================= -->
+        <section id="view-s2" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex-1">
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Nama Kasir Shift 2</label>
+                        <input type="text" id="kasir-s2" oninput="onKasirChange('s2')" placeholder="Contoh: IYAN" class="w-full px-3.5 py-2.5 text-sm font-bold uppercase bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                    </div>
+                    <div class="pt-5 flex items-center gap-1.5">
+                        <button type="button" onclick="toggleEditTarget()" class="px-3 py-2.5 rounded-xl text-xs font-bold border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition flex items-center gap-1.5">
+                            <i data-lucide="target" class="w-3.5 h-3.5"></i>
+                            <span class="hidden sm:inline">Edit Target</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- List Item Shift 2 -->
+            <div id="list-s2" class="space-y-2.5"></div>
+
+            <!-- Tombol Lanjut ke Rekap -->
+            <button type="button" onclick="switchTab('rekap')" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                Lihat Rekap Per Hari & Salin WA
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+        </section>
+
+        <!-- ========================================= -->
+        <!-- TAB 3: PER HARI & SALIN WA                -->
+        <!-- ========================================= -->
+        <section id="view-rekap" class="hidden space-y-4">
+            <!-- Ringkasan Cepat -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                    <div>
+                        <h2 class="text-sm font-extrabold text-slate-900">Gabungan Per Hari</h2>
+                        <p id="rekapKasirLabel" class="text-xs text-slate-500">Kasir: IYAN & RIFA</p>
+                    </div>
+                    <span id="rekapDateBadge" class="text-xs font-bold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg">24/12/26</span>
+                </div>
+                <div id="summaryGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <!-- Diisi oleh JS -->
+                </div>
+            </div>
+
+            <!-- Preview Teks WhatsApp -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                <div class="bg-slate-900 text-white px-4 py-2.5 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                        <span class="text-xs font-bold">Preview Format WhatsApp</span>
+                    </div>
+                    <span class="text-[11px] text-slate-400">Siap kirim ke grup</span>
+                </div>
+                <pre id="waPreviewText" class="p-4 text-xs sm:text-sm font-mono bg-[#e5ddd5]/40 text-slate-800 whitespace-pre-wrap leading-relaxed select-all overflow-x-auto"></pre>
+            </div>
+
+            <!-- Tombol Aksi -->
+            <div class="space-y-2.5 pb-6">
+                <button type="button" onclick="copyWAText()" class="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+                    <i data-lucide="copy" class="w-5 h-5"></i>
+                    Salin Format WA
+                </button>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="sendToWhatsApp()" class="py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        Kirim ke WhatsApp
+                    </button>
+                    <button type="button" onclick="openResetModal()" class="py-3 rounded-2xl bg-white hover:bg-rose-50 active:scale-[0.99] text-rose-600 border border-rose-200 font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        Reset Angka
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-full shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 translate-y-3">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toastMsg">Berhasil disalin!</span>
+    </div>
+
+    <!-- MODAL KONFIRMASI RESET (Pengganti confirm() native) -->
+    <div id="resetModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Reset Semua Angka?</h3>
+                    <p class="text-xs text-slate-500">Semua input aktual di Shift 1 & Shift 2 akan dikembalikan ke 0.</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="closeResetModal()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+                    Batal
+                </button>
+                <button type="button" onclick="confirmReset()" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition">
+                    Ya, Reset ke 0
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================
+        // KONFIGURASI DEFAULT ITEM PPS
+        // ============================
+        const STORAGE_KEY = 'fokus_pps_rekap_toko_v1';
+
+        const DEFAULT_ITEMS = [
+            { id: 'PSM',        label: 'PSM',        hasTarget: true,  s1Only: false, t1: 40, t2: 40 },
+            { id: 'PWP',        label: 'PWP',        hasTarget: true,  s1Only: false, t1: 15, t2: 16 },
+            { id: 'SEGA',       label: 'SEGA',       hasTarget: true,  s1Only: false, t1: 8,  t2: 8  },
+            { id: 'SEGER',      label: 'SEGER',      hasTarget: true,  s1Only: false, t1: 20, t2: 20 },
+            { id: 'RTD',        label: 'RTD',        hasTarget: false, s1Only: false, t1: 0,  t2: 0  },
+            { id: 'RTE',        label: 'RTE',        hasTarget: false, s1Only: true,  t1: 0,  t2: 0  },
+            { id: 'CEBAN',      label: 'CEBAN',      hasTarget: false, s1Only: false, t1: 0,  t2: 0  },
+            { id: 'PULSA',      label: 'PULSA',      hasTarget: false, s1Only: false, t1: 0,  t2: 0  },
+            { id: 'TELUR',      label: 'TELUR',      hasTarget: false, s1Only: false, t1: 0,  t2: 0  },
+            { id: 'NEW_MEMBER', label: 'NEW MEMBER', hasTarget: false, s1Only: false, t1: 0,  t2: 0  }
+        ];
+
+        let state = getDefaultState();
+        let showTargetEditor = false;
+        let activeTab = 's1';
+
+        function getTodayISO() {
+            const d = new Date();
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function getDefaultState() {
+            const s1 = {};
+            const s2 = {};
+            const t1 = {};
+            const t2 = {};
+            DEFAULT_ITEMS.forEach(item => {
+                s1[item.id] = 0;
+                s2[item.id] = 0;
+                t1[item.id] = item.t1;
+                t2[item.id] = item.t2;
+            });
+            return {
+                tanggal: getTodayISO(),
+                kasirS1: 'RIFA',
+                kasirS2: 'IYAN',
+                s1,
+                s2,
+                t1,
+                t2
+            };
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = {
+                        ...getDefaultState(),
+                        ...parsed,
+                        s1: { ...getDefaultState().s1, ...(parsed.s1 || {}) },
+                        s2: { ...getDefaultState().s2, ...(parsed.s2 || {}) },
+                        t1: { ...getDefaultState().t1, ...(parsed.t1 || {}) },
+                        t2: { ...getDefaultState().t2, ...(parsed.t2 || {}) }
+                    };
+                }
+            } catch (e) {
+                console.error('Gagal memuat localStorage:', e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.error('Gagal menyimpan localStorage:', e);
+            }
+        }
+
+        // Format YYYY-MM-DD menjadi DD/MM/YY
+        function formatTanggalWA(isoDate) {
+            if (!isoDate) return '';
+            const parts = isoDate.split('-');
+            if (parts.length !== 3) return isoDate;
+            return `${parts[2]}/${parts[1]}/${parts[0].slice(-2)}`;
+        }
+
+        function calcPercent(actl, target) {
+            if (!target || target <= 0) return 0;
+            return Math.round((actl / target) * 100);
+        }
+
+        function getBadgeClass(pct) {
+            if (pct >= 100) return 'bg-emerald-100 text-emerald-700';
+            if (pct >= 50) return 'bg-amber-100 text-amber-700';
+            return 'bg-rose-100 text-rose-700';
+        }
+
+        // ============================
+        // RENDER UI
+        // ============================
+        function renderShiftList(shiftKey) {
+            const container = document.getElementById(`list-${shiftKey}`);
+            const targetKey = shiftKey === 's1' ? 't1' : 't2';
+            container.innerHTML = '';
+
+            DEFAULT_ITEMS.forEach(item => {
+                // Untuk Shift 2, sembunyikan RTE agar sesuai format (atau tetap bisa dilihat jika diperlukan)
+                if (shiftKey === 's2' && item.s1Only) return;
+
+                const val = Number(state[shiftKey][item.id]) || 0;
+                const target = Number(state[targetKey][item.id]) || 0;
+                const pct = item.hasTarget ? calcPercent(val, target) : null;
+
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl border border-slate-200/80 shadow-sm p-3.5 sm:p-4 flex flex-col gap-2.5';
+
+                const targetBadgeHtml = item.hasTarget
+                    ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${getBadgeClass(pct)}">${pct}%</span>`
+                    : `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500">Tanpa Target</span>`;
+
+                const targetSubHtml = item.hasTarget
+                    ? (showTargetEditor
+                        ? `<div class="flex items-center gap-1.5 mt-1">
+                               <span class="text-[11px] font-medium text-slate-500">Target:</span>
+                               <input type="number" min="0" value="${target}" oninput="updateTarget('${shiftKey}', '${item.id}', this.value)" class="w-16 px-2 py-0.5 text-xs font-bold bg-indigo-50 border border-indigo-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                           </div>`
+                        : `<p class="text-[11px] text-slate-500">Target: <span class="font-bold text-slate-700">${target}</span></p>`)
+                    : `<p class="text-[11px] text-slate-400">Hitung jumlah aktual</p>`;
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-slate-900">${item.label}</h3>
+                            ${targetSubHtml}
+                        </div>
+                        <div class="flex items-center gap-2">
+                            ${targetBadgeHtml}
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="stepItem('${shiftKey}', '${item.id}', -1)" class="w-11 h-11 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 transition flex items-center justify-center text-xl font-bold text-slate-700 shrink-0">-</button>
+                        <input type="number" min="0" value="${val}" oninput="setItem('${shiftKey}', '${item.id}', this.value)" class="w-full h-11 text-center text-base font-extrabold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white">
+                        <button type="button" onclick="stepItem('${shiftKey}', '${item.id}', 1)" class="w-11 h-11 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 transition flex items-center justify-center text-xl font-bold text-white shadow-sm shrink-0">+</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function generateWAText() {
+            const tgl = formatTanggalWA(state.tanggal);
+            const k1 = (state.kasirS1 || 'RIFA').trim().toUpperCase();
+            const k2 = (state.kasirS2 || 'IYAN').trim().toUpperCase();
+
+            // Helper format baris
+            const fmtWithTarget = (label, t, a, sepBefore = '') => {
+                const p = calcPercent(a, t);
+                return `${label}${sepBefore}/${t}/${a}/${p}%`;
+            };
+            const fmtDailyWithTarget = (label, t, a, sepBefore = '') => {
+                const p = calcPercent(a, t);
+                return `${label}${sepBefore}/${t}/${a > 0 ? a : '-'}/${a > 0 ? p : '-'}%`;
+            };
+
+            const s1 = state.s1;
+            const s2 = state.s2;
+            const t1 = state.t1;
+            const t2 = state.t2;
+
+            // Total harian
+            const totalPSM = (Number(s1.PSM) || 0) + (Number(s2.PSM) || 0);
+            const totalPWP = (Number(s1.PWP) || 0) + (Number(s2.PWP) || 0);
+            const totalSEGA = (Number(s1.SEGA) || 0) + (Number(s2.SEGA) || 0);
+            const totalSEGER = (Number(s1.SEGER) || 0) + (Number(s2.SEGER) || 0);
+            const totalRTD = (Number(s1.RTD) || 0) + (Number(s2.RTD) || 0);
+            const totalCEBAN = (Number(s1.CEBAN) || 0) + (Number(s2.CEBAN) || 0);
+            const totalPULSA = (Number(s1.PULSA) || 0) + (Number(s2.PULSA) || 0);
+            const totalTELUR = (Number(s1.TELUR) || 0) + (Number(s2.TELUR) || 0);
+            const totalNM = (Number(s1.NEW_MEMBER) || 0) + (Number(s2.NEW_MEMBER) || 0);
+
+            const targetHarianPSM = (Number(t1.PSM) || 0) + (Number(t2.PSM) || 0);
+            const targetHarianPWP = (Number(t1.PWP) || 0) + (Number(t2.PWP) || 0);
+            const targetHarianSEGA = (Number(t1.SEGA) || 0) + (Number(t2.SEGA) || 0);
+            const targetHarianSEGER = Math.max(Number(t1.SEGER) || 0, Number(t2.SEGER) || 0);
+
+            const dashOrNum = (n) => n > 0 ? n : '-';
+
+            return `FOKUS PPS
+ 
+PER SHIFT1 
+(${tgl})
+
+NAMA KASIR: *${k1}*
+PPS /TARGET/ACTL/%
+${fmtWithTarget('PSM', t1.PSM, s1.PSM, ' ')}
+${fmtWithTarget('PWP', t1.PWP, s1.PWP)}
+${fmtWithTarget('SEGA', t1.SEGA, s1.SEGA)}
+${fmtWithTarget('SEGER', t1.SEGER, s1.SEGER)}
+RTD/${s1.RTD || 0}
+RTE/${s1.RTE || 0}
+CEBAN/${s1.CEBAN || 0}
+PULSA/${s1.PULSA || 0}
+TELUR/${s1.TELUR || 0}
+NEW MEMBER/${s1.NEW_MEMBER || 0}
+
+
+PER SHIFT2
+NAMA KASIR: *${k2}*
+PPS /TARGET/ACTL/%
+${fmtWithTarget('PSM', t2.PSM, s2.PSM, ' ')}
+${fmtWithTarget('PWP', t2.PWP, s2.PWP)}
+${fmtWithTarget('SEGA', t2.SEGA, s2.SEGA)}
+${fmtWithTarget('SEGER', t2.SEGER, s2.SEGER)}
+RTD/${s2.RTD || 0}
+CEBAN/${s2.CEBAN || 0}
+PULSA/${s2.PULSA || 0}
+TELUR/${s2.TELUR || 0}
+NEW MEMBER/${s2.NEW_MEMBER || 0}
+
+PER HARI
+NAMA KASIR: *${k2} & ${k1}*
+PPS /TARGET/ACTL/%
+${fmtDailyWithTarget('PSM', targetHarianPSM, totalPSM, ' ')}
+${fmtDailyWithTarget('PWP', targetHarianPWP, totalPWP)}
+${fmtDailyWithTarget('SEGA', targetHarianSEGA, totalSEGA)}
+${fmtDailyWithTarget('SEGER', targetHarianSEGER, totalSEGER)}
+RTD/${dashOrNum(totalRTD)}
+CEBAN/${dashOrNum(totalCEBAN)}
+PULSA/${dashOrNum(totalPULSA)}
+TELUR/${dashOrNum(totalTELUR)}
+NEW MEMBER/${dashOrNum(totalNM)}`;
+        }
+
+        function renderRekap() {
+            const k1 = (state.kasirS1 || 'RIFA').trim().toUpperCase();
+            const k2 = (state.kasirS2 || 'IYAN').trim().toUpperCase();
+            document.getElementById('rekapKasirLabel').textContent = `Kasir: ${k2} & ${k1}`;
+            document.getElementById('rekapDateBadge').textContent = formatTanggalWA(state.tanggal);
+            document.getElementById('waPreviewText').textContent = generateWAText();
+
+            // Render 4 kartu ringkasan target utama
+            const summaryGrid = document.getElementById('summaryGrid');
+            const mainItems = [
+                { label: 'PSM', actl: (Number(state.s1.PSM) || 0) + (Number(state.s2.PSM) || 0), tgt: (Number(state.t1.PSM) || 0) + (Number(state.t2.PSM) || 0) },
+                { label: 'PWP', actl: (Number(state.s1.PWP) || 0) + (Number(state.s2.PWP) || 0), tgt: (Number(state.t1.PWP) || 0) + (Number(state.t2.PWP) || 0) },
+                { label: 'SEGA', actl: (Number(state.s1.SEGA) || 0) + (Number(state.s2.SEGA) || 0), tgt: (Number(state.t1.SEGA) || 0) + (Number(state.t2.SEGA) || 0) },
+                { label: 'SEGER', actl: (Number(state.s1.SEGER) || 0) + (Number(state.s2.SEGER) || 0), tgt: Math.max(Number(state.t1.SEGER) || 0, Number(state.t2.SEGER) || 0) }
+            ];
+
+            summaryGrid.innerHTML = mainItems.map(m => {
+                const pct = calcPercent(m.actl, m.tgt);
+                return `
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 text-center">
+                        <div class="text-[11px] font-bold text-slate-500">${m.label}</div>
+                        <div class="text-base font-extrabold text-slate-900">${m.actl}<span class="text-xs font-medium text-slate-400">/${m.tgt}</span></div>
+                        <div class="mt-1 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${getBadgeClass(pct)}">${pct}%</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ============================
+        // EVENT HANDLERS
+        // ============================
+        function switchTab(tab) {
+            activeTab = tab;
+            ['s1', 's2', 'rekap'].forEach(t => {
+                const view = document.getElementById(`view-${t}`);
+                const btn = document.getElementById(`tabBtn-${t}`);
+                if (t === tab) {
+                    view.classList.remove('hidden');
+                    btn.className = 'tab-btn py-2.5 px-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-indigo-600 text-white shadow-sm flex items-center justify-center gap-1.5';
+                } else {
+                    view.classList.add('hidden');
+                    btn.className = 'tab-btn py-2.5 px-2 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-400 hover:text-white hover:bg-slate-800/60 flex items-center justify-center gap-1.5';
+                }
+            });
+            if (tab === 'rekap') renderRekap();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function onDateChange() {
+            state.tanggal = document.getElementById('inputTanggal').value;
+            saveState();
+            if (activeTab === 'rekap') renderRekap();
+        }
+
+        function onKasirChange(shiftKey) {
+            const val = document.getElementById(`kasir-${shiftKey}`).value;
+            if (shiftKey === 's1') state.kasirS1 = val;
+            else state.kasirS2 = val;
+            saveState();
+            if (activeTab === 'rekap') renderRekap();
+        }
+
+        function toggleEditTarget() {
+            showTargetEditor = !showTargetEditor;
+            renderShiftList('s1');
+            renderShiftList('s2');
+            showToast(showTargetEditor ? 'Mode edit target aktif' : 'Mode edit target ditutup');
+        }
+
+        function updateTarget(shiftKey, itemId, val) {
+            const targetKey = shiftKey === 's1' ? 't1' : 't2';
+            state[targetKey][itemId] = Math.max(0, parseInt(val, 10) || 0);
+            saveState();
+            renderRekap();
+        }
+
+        function stepItem(shiftKey, itemId, delta) {
+            const current = Number(state[shiftKey][itemId]) || 0;
+            state[shiftKey][itemId] = Math.max(0, current + delta);
+            saveState();
+            renderShiftList(shiftKey);
+            if (activeTab === 'rekap') renderRekap();
+        }
+
+        function setItem(shiftKey, itemId, val) {
+            state[shiftKey][itemId] = Math.max(0, parseInt(val, 10) || 0);
+            saveState();
+            if (activeTab === 'rekap') renderRekap();
+        }
+
+        function copyWAText() {
+            const text = generateWAText();
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast('Berhasil disalin!');
+            } catch (e) {
+                showToast('Gagal menyalin teks');
+            }
+        }
+
+        function sendToWhatsApp() {
+            const text = encodeURIComponent(generateWAText());
+            window.open(`https://wa.me/?text=${text}`, '_blank');
+        }
+
+        function openResetModal() {
+            const m = document.getElementById('resetModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const m = document.getElementById('resetModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function confirmReset() {
+            DEFAULT_ITEMS.forEach(item => {
+                state.s1[item.id] = 0;
+                state.s2[item.id] = 0;
+            });
+            saveState();
+            renderShiftList('s1');
+            renderShiftList('s2');
+            renderRekap();
+            closeResetModal();
+            showToast('Semua angka direset ke 0');
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-3', 'pointer-events-none');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-3', 'pointer-events-none');
+            }, 2200);
+        }
+
+        // INIT
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            document.getElementById('inputTanggal').value = state.tanggal;
+            document.getElementById('kasir-s1').value = state.kasirS1;
+            document.getElementById('kasir-s2').value = state.kasirS2;
+            renderShiftList('s1');
+            renderShiftList('s2');
+            renderRekap();
+            if (window.lucide) lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
